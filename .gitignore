@@ -1,0 +1,50 @@
+# --- portable-kb: local/runtime artifacts (not for git) ---
+
+# Indexes, databases, vector stores, logs and scratch outputs
+index/
+logs/
+
+# Portable runtimes, environments and third-party app bundles
+runtime/
+venv/
+apps/*
+!apps/README.md
+
+# Model weights and caches (keep only documentation)
+models/*
+!models/README.md
+
+# Backups, downloaded corpora and generated outputs
+backup/
+data/Справочники/
+data/Notes/
+
+# Download caches / fetched archives and scratch helpers in tools
+tools/_*.tar
+tools/_*.tar.*
+tools/_*.zip
+tools/_*.xz
+tools/_*.7z
+tools/_*.json
+tools/_*.toml
+tools/_*.py
+tools/*.exe
+
+# Python / OS / editor junk
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+.webui_secret_key
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*
+*.tmp
+*.swp
+*.swo
+*~

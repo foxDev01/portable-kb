@@ -1,0 +1,12 @@
+{
+  "data_dir": "data",
+  "index_dir": "index",
+  "db_name": "kb.sqlite",
+  "extensions": [".md", ".markdown", ".txt", ".html", ".htm", ".csv", ".json", ".docx", ".pdf"],
+  "chunk_chars": 900,
+  "chunk_max_chars": 1500,
+  "chunk_overlap_chars": 120,
+  "max_file_mb": 25,
+  "search_limit": 8,
+  "search_per_file": 2
+}
