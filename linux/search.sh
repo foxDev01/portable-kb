@@ -1,20 +1,22 @@
 #!/usr/bin/env bash
-# search.sh — мгновенный поиск по базе (kb.py, SQLite FTS5).
-# Usage:  linux/search.sh "запрос"  или  linux/search.sh  (интерактивно)
-set -u
-cd "$(dirname "$0")/.." || exit 1
+# Local FTS search (kb.py, SQLite).
+# Usage: linux/search.sh "query"  or  linux/search.sh  (interactive)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+. "linux/_env.sh"
 
-PY=""
-for c in "$(command -v python3)" "$AI_ROOT/../venv/bin/python3"; do
-  [ -x "$c" ] && PY="$c" && break
-done
-[ -z "$PY" ] && { echo "python3 not found"; exit 1; }
+if [ -z "$PY" ]; then
+  echo "python3/python not found" >&2
+  exit 1
+fi
 
-"$PY" kb.py index >/dev/null 2>&1   # быстрая инкрементальная досинхронизация
+# quick incremental index update (no-op if nothing changed)
+"$PY" kb.py index >/dev/null 2>&1 || true
+
 if [ $# -gt 0 ]; then
   "$PY" kb.py search "$@"
 else
-  echo "Введите запрос (Ctrl+C для выхода):"
+  echo "Enter query (Ctrl+C to exit):"
   while IFS= read -r q; do
     [ -z "$q" ] && continue
     "$PY" kb.py search "$q"

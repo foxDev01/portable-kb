@@ -17,6 +17,14 @@ if exist "%AI_ROOT%\runtime\python\python.exe" (
   set "PY=python"
 )
 
+rem --- repair absolute paths after a drive letter / folder change ----------
+if exist "%AI_ROOT%\venv\pyvenv.cfg" (
+  findstr /L /C:"home = %AI_ROOT%\runtime\python" "%AI_ROOT%\venv\pyvenv.cfg" >nul 2>&1 || (
+    echo [!] Path changed - repairing venv and WebUI paths...
+    "%PY%" "%AI_ROOT%\tools\fix-paths.py"
+  )
+)
+
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"
 set "PYTHONDONTWRITEBYTECODE=1"

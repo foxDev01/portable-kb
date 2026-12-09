@@ -4,10 +4,10 @@
 
 ```
 apps/
-├── ollama/      ollama.exe + lib/                     движок LLM (v0.40.15)
-├── koboldcpp/   koboldcpp.exe       (CUDA, 594 МБ)
+├── ollama/      ollama.exe + lib/                     движок LLM (v0.40.21)
+├── koboldcpp/   koboldcpp.exe       (CUDA, 630 МБ)
 │                koboldcpp-nocuda.exe (Vulkan/CPU, 86 МБ)
-└── comfyui/     ComfyUI_windows_portable/            генерация изображений (v0.44.0)
+└── comfyui/     ComfyUI_windows_portable/            генерация изображений (v0.47.5)
 ```
 
 Open WebUI ставится не сюда, а в `../venv` (см. `launchers/setup-webui.cmd`).
@@ -16,14 +16,14 @@ Open WebUI ставится не сюда, а в `../venv` (см. `launchers/set
 
 | Программа | Версия | Запуск |
 |---|---|---|
-| Ollama | 0.40.15 | `launchers\ollama.cmd` |
-| KoboldCpp | 1.124.2 | `launchers\koboldcpp.cmd` |
-| ComfyUI | 0.44.0 | `launchers\comfyui.cmd` |
-| Open WebUI | 0.13.3 | `launchers\webui.cmd` |
+| Ollama | 0.40.21 | `launchers\ollama.cmd` |
+| KoboldCpp | 1.126.2 | `launchers\koboldcpp.cmd` |
+| ComfyUI | 0.47.5 | `launchers\comfyui.cmd` |
+| Open WebUI | 0.14.0 | `launchers\webui.cmd` |
 
 ## Ollama
 
-`launchers\ollama.cmd` задаёт `OLLAMA_MODELS=E:\AI_SSD\models\llm`, поэтому модели
+`launchers\ollama.cmd` задаёт `OLLAMA_MODELS=<папка проекта>\models\llm`, поэтому модели
 остаются на этом диске. API — `http://127.0.0.1:11434`. Проверено: `qwen3:4b`
 работает на GPU, 100% слоёв на видеокарте.
 

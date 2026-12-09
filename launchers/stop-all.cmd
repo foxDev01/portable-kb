@@ -1,6 +1,6 @@
 @echo off
 rem Stop all AI services so the SSD can be unplugged safely.
-echo Stopping AI services on E:\AI_SSD ...
+echo Stopping AI services (AI_SSD) ...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-NetTCPConnection -LocalPort 8081,11434,5001,8188 -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }"
 taskkill /F /IM ollama.exe >nul 2>&1
 taskkill /F /IM koboldcpp-nocuda.exe >nul 2>&1

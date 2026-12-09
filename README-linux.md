@@ -1,66 +1,79 @@
 # Запуск AI_SSD на Linux
 
-Папку целиком переносят на Linux-машину (rsync/tar — жёсткие ссылки сохраняются:
-`tar -czf ai-ssd.tar.gz AI_SSD/` и распаковка на той же ФС-структуре сохраняет
-связи; при rsync используйте `rsync -aH`).
+Папку можно перенести на Linux-машину (rsync/tar). Для сохранения жёстких ссылок копируйте в пределах одной ФС, например:
+`tar -czf ai-ssd.tar.gz AI_SSD/` или `rsync -aH AI_SSD/ /путь/назначения/`.
 
-## Что работает «как есть» (копировать нечего менять)
-
-| Компонент | Путь | Почему переносится |
+## Что работает «как есть»
+| Компонент | Путь | Комментарий |
 |---|---|---|
-| База знаний и поиск kb.py | `kb.py`, `config.json` | чистый Python, пути в `config.json` относительные |
-| Документы | `data/` | просто файлы |
-| Индекс kb.py | `index/kb.sqlite` | обычный SQLite |
-| Модели Ollama | `models/llm` (блобы + manifests) | формат GGUF кросс-платформенный |
-| Векторы knowledge WebUI | `index/webui/` | SQLite + Chroma-файлы, без пересчёта |
-| Текстовые сборники | `index/webdocs-build` | обычные .txt |
-| MDN-исходники | `data/Справочники/MDN Web` | обычные .md |
-| Резервная копия | `backup/` | обычный tar.gz |
+| База знаний и поиск `kb.py` | `kb.py`, `config.json` | Чистый Python, относительные пути |
+| Документы | `data/` | Файлы как есть |
+| Индекс FTS | `index/kb.sqlite` | SQLite |
+| Модели Ollama (blobs/manifests) | `models/llm/` | GGUF/манифесты кросс-платформенные, переиспользуются |
+| Данные Open WebUI | `index/webui/` | Чаты, настройки, knowledge/векторы (SQLite + Chroma) |
+| Сборники для WebUI | `index/webdocs-build/` | Текстовые корпуса/бины |
+| Бэкапы | `backup/` | Архивы |
 
-## Что нужно заменить
-
-| Компонент | Что взять на Linux |
+## Что нужно установить/заменить нативно под Linux
+| Компонент | Что использовать на Linux |
 |---|---|
-| Ollama | официальный Linux-бинарник (`curl -fsSL https://ollama.com/install.sh \| sh`) или tgz со страницы релизов; каталог моделей указать `OLLAMA_MODELS=/путь/AI_SSD/models/llm` |
-| KoboldCpp | сборка `koboldcpp-linux-x64` (CUDA) или `koboldcpp-linux-x64-cu121`; CUDA-вариант требует свежего драйвера NVIDIA |
-| ComfyUI | портативная папка `ComfyUI_windows_portable` в Linux не работает (внутри Windows-exe); ставится из исходников: `git clone` + `pip install -r requirements.txt` |
-| Open WebUI | `pip install open-webui` в venv; существующий `index/webui` (знания/векторы/чаты)/fw переносится — ретрекинг не нужен |
-| Python | системный `python3.12` + `pip install pypdf` — runtime\python (Windows-порт) не используется |
-| Лаунчеры | вместо `*.cmd` — скрипты из папки `linux/` (start.sh, stop.sh, ...) |
+| Ollama | Системный Ollama (`curl -fsSL https://ollama.com/install.sh | sh`) или portable в `apps/ollama-linux/` (см. `linux/update-ollama.sh`) |
+| Python | Системный `python3` + venv (Windows `runtime\python` не используется) |
+| Open WebUI | `python3 -m venv venv && venv/bin/pip install open-webui pypdf` (данные берутся из `index/webui`) |
+| KoboldCpp | Linux-сборка (например `koboldcpp-linux-x64`) — отдельная установка, GGUF из `models/llm/` можно использовать |
+| ComfyUI | Установка из исходников/под Linux (Windows portable не подходит); модели в `models/sd/` можно переиспользовать при правильных путях |
+| Лаунчеры/утилиты | Скрипты в `linux/` вместо `*.cmd`/PowerShell |
 
-## Переменные окружения (linux особый):
-
+## Быстрый старт
 ```bash
-export AI_ROOT="$(pwd)"          # каталог AI_SSD
+cd /путь/к/AI_SSD
+chmod +x linux/*.sh
+
+# (один раз) подготовка Open WebUI
+python3 -m venv venv
+venv/bin/pip install open-webui pypdf
+
+# (при необходимости) установить/обновить Ollama в apps/ollama-linux
+linux/update-ollama.sh
+
+# проверка окружения
+linux/doctor.sh
+
+# запуск
+linux/start.sh        # Ollama + Open WebUI (http://127.0.0.1:8081)
+linux/search.sh "запрос"
+linux/stop.sh
+```
+
+## Скрипты `linux/`
+- `_env.sh` — общие переменные окружения (`AI_ROOT`, `OLLAMA_MODELS`, `DATA_DIR`, `HF_HOME`, выбор `PY` и т.д.), подключается другими скриптами.
+- `start.sh` — запуск Ollama и Open WebUI (повторный запуск пропускает уже работающие сервисы).
+- `stop.sh` — остановка сервисов на портах 8081/11434/5001.
+- `search.sh` — локальный поиск через `kb.py` (FTS5).
+- `doctor.sh` — базовая диагностика окружения/компонентов.
+- `update-ollama.sh` — скачать актуальный Linux-релиз Ollama в `apps/ollama-linux/` с бэкапом предыдущей версии (модели в `models/llm` не трогаются). Опции: `--no-stop`, `--keep-backup`.
+- `update-webui.sh` — обновить `open-webui` в `venv` (`pip install -U open-webui`). Опция: `--no-stop`.
+
+## Переменные окружения (основные)
+```bash
+export AI_ROOT="/путь/к/AI_SSD"
 export OLLAMA_MODELS="$AI_ROOT/models/llm"
 export DATA_DIR="$AI_ROOT/index/webui"
 export HF_HOME="$AI_ROOT/models/hf"
 export WEBUI_AUTH=false
-export WEBUI_SECRET_KEY='local-kb-portable-secret-key-2026'   # тот же ключ — token/сессии переносимы
+export WEBUI_SECRET_KEY='local-kb-portable-secret-key-2026'
 export PYTHONUTF8=1
 ```
+(обычно достаточно `linux/_env.sh`, задавать вручную не обязательно)
 
-## Быстрый запуск
-
-```bash
-cd /путь/к/AI_SSD
-chmod +x linux/*.sh
-linux/start.sh        # ollama serve + open-webui, открыть :8081
-linux/search.sh "запрос"     # поиск по базе (kb.py)
-linux/stop.sh
-```
-
-Предусловие: `python3 -m venv venv && venv/bin/pip install open-webui pypdf`
-(одноразовая установка; ~2 ГБ, как на Windows).
+## Обновление компонентов на Linux
+- **Ollama (portable в папке проекта):** `linux/update-ollama.sh` (требуются `curl`, `tar`, `python3`; для `.tar.zst` — `zstd`). Модели в `models/llm` сохраняются.
+- **Open WebUI:** сделать бэкап `index/webui`, затем `linux/update-webui.sh` (или `venv/bin/pip install -U open-webui`).
+- **Модели Ollama:** запустить Ollama и выполнить `ollama pull <model>` (при `OLLAMA_MODELS=$AI_ROOT/models/llm` модели попадут в папку проекта).
+- **GGUF/SD-модели:** добавлять/заменять файлы в `models/llm/` и `models/sd/`.
 
 ## Особенности
-
-- **Hardlink .gguf**: tar/rsync сохраняют связи, если источник получатель на той же ФС.
-  Если модель переместилась без связей, повторной `ln` не нужно — KoboldCpp читает файл напрямую.
-- **GPU**: у Ollama CUDA/ROCm работает из коробки при свежем драйвере. PyTorch ComfyUI в Linux использует
-  официальный `pip install torch --index-url https://download.pytorch.org/whl/cu121`.
-- **Кэш `models/hf`**: на Windows он хранится как обычные файлы (без симлинков) и на Linux
-  работает без изменений.
-- **Порты**: 8081 (WebUI), 11434 (Ollama); на Linux они свободны по умолчанию.
-- **Профиль железа**: `tools/sysinfo.py` работает и на Linux (ctypes-ветка для ОЗУ
-  обрабатывает POSIX через os.sysconf; nvidia-smi определяется поиском в PATH).
+- **Порты:** 8081 (WebUI), 11434 (Ollama), 5001 (KoboldCpp), 8188 (ComfyUI).
+- **GPU:** зависит от драйверов и сборок (NVIDIA/ROCm). Ollama обычно использует доступный ускоритель автоматически; KoboldCpp/ComfyUI требуют соответствующих Linux-сборок и зависимостей.
+- **Совместимость данных:** `index/webui` (в т.ч. векторы knowledge) переносится между Windows/Linux; при смене версии Open WebUI возможны миграции БД.
+- **`tools/sysinfo.py` и часть Windows-скриптов:** ориентированы на Windows (`.ps1/.cmd`); на Linux используйте аналоги из `linux/` и стандартные системные утилиты.
