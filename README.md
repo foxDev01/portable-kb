@@ -1,6 +1,6 @@
 # portable-kb — портативная локальная база знаний и ИИ
 
-Всё лежит на одном SSD (`E:\AI_SSD`), ничего не устанавливается в систему.
+Всё лежит на одном SSD (`F:\AI_SSD`), ничего не устанавливается в систему.
 Документы и запросы не уходят в интернет: модели работают локально. Сеть нужна только
 для первичной загрузки моделей и проверки обновлений самими приложениями.
 Папку можно скопировать на другой диск или компьютер — база и модели переедут целиком.
@@ -414,7 +414,7 @@ apps\comfyui\ComfyUI_windows_portable\python_embeded\python.exe -c "import torch
 1. **Запуск WebUI не через лаунчер.** Если на другом ПК запустить `open-webui serve`
    напрямую, он создаст себе новую базу в профиле Windows (`C:\Users\…\.open-webui`)
    и покажет пусто. Всегда запускайте через `launchers\webui.cmd` / `linux/start.sh`
-   — тогда сервер смотрит на `E:\AI_SSD\index\webui`.
+   — тогда сервер смотрит на `F:\AI_SSD\index\webui`.
 2. **Другой UUID локального пользователя.** В режиме `WEBUI_AUTH=false` при первом
    старте на новой машине создаётся свой `admin@localhost` со своим UUID. История чатов
    привязана к UUID с исходной машины, поэтому «не видна». Лечится одной командой:
@@ -435,10 +435,12 @@ apps\comfyui\ComfyUI_windows_portable\python_embeded\python.exe -c "import torch
   Два места всё же хранят абсолютный путь: `venv` (`pyvenv.cfg` и обёртки в `Scripts`) и
   `file.path` в `index\webui\webui.db`. Их чинит `tools\fix-paths.cmd` — лаунчеры вызывают
   его сами, как только видят устаревший путь. Вручную — после переноса папки или смены буквы.
+  Модели ComfyUI подключаются через относительный `base_path` в `extra_model_paths.yaml`;
+  если файла нет (свежий клон), `launchers\comfyui.cmd` создаёт его из `tools\comfyui-extra-model-paths.yaml`.
 - **Файловая система.** Здесь NTFS — это правильно. exFAT работает, но при выдёргивании
   без «безопасного извлечения» SQLite можно повредить. FAT32 не подходит.
 - **Извлечение.** Сначала закройте окна с Ollama/WebUI (Ctrl+C), потом «Безопасное извлечение».
-- **Defender.** Добавьте `E:\AI_SSD\models` и `E:\AI_SSD\apps` в исключения, иначе
+- **Defender.** Добавьте `<буква>:\AI_SSD\models` и `<буква>:\AI_SSD\apps` в исключения, иначе
   загрузка моделей и запуск exe будут заметно тормозить.
 - **Антивирус на чужом ПК.** Портативные exe могут вызвать подозрение. Это нормально:
   вы сами скачали их с GitHub. Не запускайте чужие WinPE-сборки.
@@ -552,14 +554,15 @@ tools\restore-webui.cmd backup\webui-knowledge-YYYYMMDD-HHMM.tar.gz
 1. Остановите сервисы: `launchers\stop-all.cmd`.
 2. Копируйте с сохранением жёстких ссылок (иначе `.gguf` запишутся дважды, +3.4 ГБ):
    ```text
-   robocopy E:\AI_SSD F:\AI_SSD /E /SL /COPY:DAT /R:2 /W:2
+   robocopy F:\AI_SSD G:\AI_SSD /E /SL /COPY:DAT /R:2 /W:2
    ```
-   или через tar (сохраняет hardlink-ы): `tar -czf ai-ssd.tar.gz -C E:\ AI_SSD`
+   или через tar (сохраняет hardlink-ы): `tar -czf ai-ssd.tar.gz -C F:\ AI_SSD`
    и распаковка на новом месте.
 3. На новёй машине:
    - `venv\` лучше вообще не копировать — оно привязано к пути. Удалите и один раз
      запустите `launchers\setup-webui.cmd` (~5–10 мин);
-   - проверьте `apps\comfyui\...\extra_model_paths.yaml` (там зашит абсолютный `E:/...`).
+   - `apps\comfyui\...\extra_model_paths.yaml` править не нужно — пути относительные;
+     если файла нет, `launchers\comfyui.cmd` создаст его сам.
 4. Запустите: `launchers\start.cmd`.
 5. Если «нет истории» в WebUI — перепривязка пользователя одной командой:
    `runtime\python\python.exe tools\webui_rebind_user.py`

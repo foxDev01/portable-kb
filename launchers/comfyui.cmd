@@ -10,6 +10,13 @@ if not exist "%COMFY%\ComfyUI\main.py" (
   exit /b 1
 )
 
+rem Relative model paths (any drive letter); recreated from tools template if missing.
+if not exist "%COMFY%\ComfyUI\extra_model_paths.yaml" (
+  if exist "%AI_ROOT%\tools\comfyui-extra-model-paths.yaml" (
+    copy /y "%AI_ROOT%\tools\comfyui-extra-model-paths.yaml" "%COMFY%\ComfyUI\extra_model_paths.yaml" >nul
+  )
+)
+
 cd /d "%COMFY%"
 
 where nvidia-smi >nul 2>nul

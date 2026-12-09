@@ -68,17 +68,19 @@ apps\comfyui\ComfyUI_windows_portable\
 └── run_cpu.bat
 ```
 
-Пути к моделям уже прописаны в `ComfyUI\extra_model_paths.yaml`:
+Пути к моделям уже прописаны в `ComfyUI\extra_model_paths.yaml`
+(при отсутствии файла `launchers\comfyui.cmd` создаёт его из `tools\comfyui-extra-model-paths.yaml`):
 
 ```yaml
 ai_ssd:
-    base_path: E:/AI_SSD/models/sd
+    base_path: ../../../../models/sd
     checkpoints: checkpoints
     loras: loras
     vae: vae
 ```
 
-Если буква диска изменится, поправьте `base_path` в этом файле.
+`base_path` относительный — считается от папки `ComfyUI`, поэтому при смене буквы диска
+править ничего не нужно.
 
 **Драйвер.** На драйвере 528.92 `python_embeded` сообщал `torch.cuda.is_available() = False`
 и ComfyUI работал на CPU. Сейчас установлен драйвер 621.14 — проверьте снова:

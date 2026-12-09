@@ -1,0 +1,17 @@
+# ComfyUI: наши модели с SSD.
+# base_path относительный — считается от папки ComfyUI, поэтому буква диска не важна.
+# Этот файл — шаблон: launchers\comfyui.cmd копирует его в ComfyUI\extra_model_paths.yaml,
+# если того файла ещё нет (например, после свежего клона репозитория).
+ai_ssd:
+    base_path: ../../../../models/sd
+    checkpoints: checkpoints
+    vae: vae
+    loras: loras
+    controlnet: controlnet
+    upscale_models: upscale_models
+    embeddings: embeddings
+    clip: clip
+    unet: unet
+    diffusion_models: diffusion_models
+    text_encoders: text_encoders
+    style_models: style_models
