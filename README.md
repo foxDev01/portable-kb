@@ -29,13 +29,13 @@
 | Портативный Python 3.12.16 | `runtime\python\python.exe` |
 | SQLite 3.53.1 + FTS5 | встроен в портативный Python |
 | `kb.py` — индексация и поиск | работает; для PDF установлен `pypdf` |
-| pypdf 7.0.0 | в портативном Python, извлечение текста из PDF |
-| Ollama v0.40.21 | `apps\ollama`, модели в `models\llm`, работает на GPU |
+| pypdf 7.4.2 | в портативном Python, извлечение текста из PDF |
+| Ollama v0.40.25 | `apps\ollama`, модели в `models\llm`, работает на GPU |
 | `qwen3:4b` | 2.33 ГБ, чат; ~75 ток/с на RTX 4060 |
 | `bge-m3` | 1.08 ГБ, эмбеддинги для RAG |
-| KoboldCpp v1.124.2 | `apps\koboldcpp`, сборки CUDA и nocuda |
-| ComfyUI v0.47.5 | `apps\comfyui\ComfyUI_windows_portable`, CUDA + Vulkan-фолбэк |
-| Open WebUI 0.14.0 | `venv` (2.1 ГБ), чат + Knowledge, <http://127.0.0.1:8081> |
+| KoboldCpp v1.127 | `apps\koboldcpp`, сборки CUDA и nocuda |
+| ComfyUI v0.49.3 | `apps\comfyui\ComfyUI_windows_portable`, CUDA + Vulkan-фолбэк |
+| Open WebUI 0.14.3 | `venv` (2.1 ГБ), чат + Knowledge, <http://127.0.0.1:8081> |
 | Модель «Qwen Coder + Docs» | `qwen2.5-coder:7b` + 6 knowledge-баз: Python 3.15 (3745), C++ cppreference (12 596), MDN (204 679), SQL Postgres/SQLite/T-SQL (10 090), FastAPI/Django/pandas/pytest (13 090), Rust 1.99 rust-docs (29 112) — **всего 273 312 векторов** |
 | Автопрофиль железа | лаунчеры сами выбирают модель и контекст (см. «Слабый ПК» ниже) |
 | Лаунчеры Windows | `launchers\*.cmd` |
@@ -105,11 +105,11 @@ AI_SSD\
 
 | Компонент | Файл | Размер |
 |---|---|---|
-| Ollama v0.40.21 | `apps\ollama\ollama.exe` + `lib\` | 1.6 ГБ |
-| KoboldCpp v1.126.2 (CUDA) | `apps\koboldcpp\koboldcpp.exe` | 630 МБ |
-| KoboldCpp v1.126.2 (без CUDA, Vulkan) | `apps\koboldcpp\koboldcpp-nocuda.exe` | 86 МБ |
-| ComfyUI v0.47.5 | `apps\comfyui\ComfyUI_windows_portable` | 4.5 ГБ |
-| Open WebUI 0.14.0 | `venv` | 2.1 ГБ |
+| Ollama v0.40.25 | `apps\ollama\ollama.exe` + `lib\` | 1.6 ГБ |
+| KoboldCpp v1.127 (CUDA) | `apps\koboldcpp\koboldcpp.exe` | 660 МБ |
+| KoboldCpp v1.127 (без CUDA, Vulkan) | `apps\koboldcpp\koboldcpp-nocuda.exe` | 87 МБ |
+| ComfyUI v0.49.3 | `apps\comfyui\ComfyUI_windows_portable` | 4.5 ГБ |
+| Open WebUI 0.14.3 | `venv` | 2.1 ГБ |
 | `qwen2.5-coder:7b` | `models\llm\qwen2.5-coder-7b-instruct-q4_k_m.gguf` | 4.7 ГБ | кодовые модели |
 | `qwen2.5-coder:3b` | `models\llm\qwen2.5-coder-3b-instruct-q4_k_m.gguf` | 1.9 ГБ | кодовые модели |
 | `qwen2.5:1.5b` | `models\llm\qwen2.5-1.5b-instruct-q4_k_m.gguf` | 0.96 ГБ | лёгкий профиль: 8 ГБ ОЗУ и слабый ПК |
@@ -146,7 +146,7 @@ powershell -ExecutionPolicy Bypass -File tools\download-tools.ps1 -What all
 | **Модели (скачать новее/больше)** | `launchers\ollama.cmd` + в другом окне `launchers\pull.cmd qwen3:8b` (или `gpt-oss:20b` и т.п.) | Новая модель не удаляет старую; место можно освобождать через `ollama rm <имя>` |
 | **Open WebUI** | 1) `stop-all` + тар-бэкап `index\webui` 2) `venv\Scripts\pip install -U open-webui` 3) `launchers\webui.cmd` | Авто-миграция БД (alembic) — knowledge/чаты переносятся; проверить модель-карточку: `tools\webui_kb_setup.py model` и `verify_kb_chat.py` |
 | **KoboldCpp** | `powershell -ExecutionPolicy Bypass -Command "& tools\download-tools.ps1 -What 'koboldcpp','koboldcpp-nocuda' -Force"` — заменит exe в `apps\koboldcpp` | Модель `.gguf` не трогается; CUDA-сборка работает после драйвера 621.14, nocuda — всегда |
-| **ComfyUI** | `git -C apps\comfyui\ComfyUI_windows_portable\ComfyUI fetch --tags` → `git -C … checkout -f v0.47.5` → `apps\comfyui\ComfyUI_windows_portable\python_embeded\python.exe -s -m pip install -r …\ComfyUI\requirements.txt` | Рабочие workflow в `ComfyUI\user\default\workflows` не трогаются. `extra_model_paths.yaml` теперь относительный — при смене буквы диска править не нужно. Откат: `git checkout -f <старый тег>` |
+| **ComfyUI** | `git -C apps\comfyui\ComfyUI_windows_portable\ComfyUI fetch --tags` → `git -C … describe --tags --abbrev=0` (последний тег; на GitHub в «latest release» может быть на пару патчей старее) → `git -C … checkout -f v0.49.3` → `apps\comfyui\ComfyUI_windows_portable\python_embeded\python.exe -s -m pip install -r …\ComfyUI\requirements.txt` | Рабочие workflow в `ComfyUI\user\default\workflows` не трогаются. `extra_model_paths.yaml` теперь относительный — при смене буквы диска править не нужно. Откат: `git checkout -f <старый тег>` |
 | **pypdf / прочие python-пакеты** | `runtime\python\python.exe -m pip install -U pypdf` | Для WebUI пакетов из `venv` — см. выше |
 | **Тексты: kb.py-индекс (мгновенный поиск)** | добавить документ в `data\` → `launchers\index.cmd` | Инкрементально: индексируются только новые/изменённые |
 | **Справочники в WebUI knowledge (обновить версию)** | 1) скачать новый офлайн-архив, положить в `data\Справочники\<имя> <новая версия>` 2) поправить путь в соответствующем `tools\build_*_bins.py` 3) варианты именования (см. ниже) 4) `webui_kb_setup.py knowledge` и `... model` | Заливаются ТОЛЬКО новые бины, старые остаются — если файловые имена разные |

@@ -4,10 +4,10 @@
 
 ```
 apps/
-├── ollama/      ollama.exe + lib/                     движок LLM (v0.40.21)
-├── koboldcpp/   koboldcpp.exe       (CUDA, 630 МБ)
-│                koboldcpp-nocuda.exe (Vulkan/CPU, 86 МБ)
-└── comfyui/     ComfyUI_windows_portable/            генерация изображений (v0.47.5)
+├── ollama/      ollama.exe + lib/                     движок LLM (v0.40.25)
+├── koboldcpp/   koboldcpp.exe       (CUDA, 660 МБ)
+│                koboldcpp-nocuda.exe (Vulkan/CPU, 87 МБ)
+└── comfyui/     ComfyUI_windows_portable/            генерация изображений (v0.49.3)
 ```
 
 Open WebUI ставится не сюда, а в `../venv` (см. `launchers/setup-webui.cmd`).
@@ -16,10 +16,10 @@ Open WebUI ставится не сюда, а в `../venv` (см. `launchers/set
 
 | Программа | Версия | Запуск |
 |---|---|---|
-| Ollama | 0.40.21 | `launchers\ollama.cmd` |
-| KoboldCpp | 1.126.2 | `launchers\koboldcpp.cmd` |
-| ComfyUI | 0.47.5 | `launchers\comfyui.cmd` |
-| Open WebUI | 0.14.0 | `launchers\webui.cmd` |
+| Ollama | 0.40.25 | `launchers\ollama.cmd` |
+| KoboldCpp | 1.127 | `launchers\koboldcpp.cmd` |
+| ComfyUI | 0.49.3 | `launchers\comfyui.cmd` |
+| Open WebUI | 0.14.3 | `launchers\webui.cmd` |
 
 ## Ollama
 
